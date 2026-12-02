@@ -2,7 +2,7 @@ import type { Simplify } from 'type-fest'
 import { z } from 'zod'
 import type { Vault } from '../types'
 import { exec } from '../exec'
-import { parseKeyValueWith, parseLines, parseNumber, stripPrefix } from '../parse'
+import { parseKeyValueWith, parseLines, parseNumber } from '../parse'
 
 const vaultInfoSchema = z.object({
 	files: z.coerce.number(),
@@ -22,8 +22,6 @@ export type VaultListItem = z.infer<typeof vaultListItemSchema>
 export type VaultInfoOptions = Simplify<
 	Vault & { info?: 'files' | 'folders' | 'name' | 'path' | 'size' }
 >
-
-export type VaultOpenOptions = Simplify<Vault & { name: string }>
 
 /**
  * Show vault info (name, path, file/folder count, size).
@@ -96,22 +94,4 @@ export async function total(): Promise<number> {
 	const output = await exec('vaults', undefined, ['total'])
 
 	return parseNumber(output)
-}
-
-/**
- * Open a vault by name.
- *
- * CLI command: `vault:open`
- *
- * @param options - Command options.
- * @param options.name - Vault name to open.
- *
- * @returns The opened vault name.
- * @throws {ObsidianError} If the CLI returns an error.
- */
-export async function open(options: VaultOpenOptions): Promise<string> {
-	const parameters: Record<string, number | string> = { name: options.name }
-	const result = await exec('vault:open', parameters, undefined, options)
-
-	return stripPrefix(result)
 }

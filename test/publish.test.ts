@@ -14,3 +14,9 @@ describe('site', () => {
 		await expect(publish.site()).rejects.toThrow(ObsidianError)
 	})
 })
+
+describe('status', () => {
+	it('throws ObsidianError when publish plugin is not enabled', async () => {
+		await expect(publish.status({ changed: true })).rejects.toThrow(ObsidianError)
+	})
+})

@@ -1,6 +1,7 @@
 import { access } from 'node:fs/promises'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as file from '../src/commands/file'
+import { ObsidianError } from '../src/exec'
 import { backupVault, readVaultFile, restoreVault, setupVault, VAULT_DIR } from './helpers'
 
 /** Matches paths starting with "notes/" */
@@ -101,6 +102,29 @@ describe('append', () => {
 		expect(onDisk).toContain('line one')
 		expect(onDisk).toContain('line two')
 	})
+
+	it('appends content to the end of a heading section', async () => {
+		await file.create({
+			content: '# First\n\nalpha\n\n# Second\n\nbeta',
+			path: '_test_append_heading.md',
+		})
+		await file.append({ content: 'appended', heading: 'First', path: '_test_append_heading.md' })
+		const onDisk = await readVaultFile('_test_append_heading.md')
+		const appendedIndex = onDisk.indexOf('appended')
+		expect(appendedIndex).toBeGreaterThan(onDisk.indexOf('alpha'))
+		expect(appendedIndex).toBeLessThan(onDisk.indexOf('# Second'))
+	})
+
+	it('throws when the heading does not exist', async () => {
+		await file.create({ content: '# Only\n\ntext', path: '_test_append_missing_heading.md' })
+		await expect(
+			file.append({
+				content: 'nowhere',
+				heading: 'Missing',
+				path: '_test_append_missing_heading.md',
+			}),
+		).rejects.toThrow(ObsidianError)
+	})
 })
 
 describe('prepend', () => {
@@ -111,6 +135,22 @@ describe('prepend', () => {
 		const prependIndex = onDisk.indexOf('prepended')
 		const originalIndex = onDisk.indexOf('original')
 		expect(prependIndex).toBeLessThan(originalIndex)
+	})
+
+	it('prepends content to the start of a heading section', async () => {
+		await file.create({
+			content: '# First\n\nalpha\n\n# Second\n\nbeta',
+			path: '_test_prepend_heading.md',
+		})
+		await file.prepend({
+			content: 'prepended',
+			heading: 'Second',
+			path: '_test_prepend_heading.md',
+		})
+		const onDisk = await readVaultFile('_test_prepend_heading.md')
+		const prependedIndex = onDisk.indexOf('prepended')
+		expect(prependedIndex).toBeGreaterThan(onDisk.indexOf('# Second'))
+		expect(prependedIndex).toBeLessThan(onDisk.indexOf('beta'))
 	})
 })
 

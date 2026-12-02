@@ -31,4 +31,9 @@ describe('evaluate', () => {
 		const result = await dev.evaluate({ code: '1 + 1' })
 		expect(result).toContain('2')
 	})
+
+	it('supports top-level await', async () => {
+		const result = await dev.evaluate({ code: 'await Promise.resolve(21 * 2)' })
+		expect(result).toContain('42')
+	})
 })

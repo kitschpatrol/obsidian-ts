@@ -3,7 +3,7 @@ import { NonZeroExitError, x } from 'tinyexec'
 import { log } from './log'
 
 const OBSIDIAN_CLI_DOCS_URL = 'https://obsidian.md/help/cli'
-const OBSIDIAN_CLI_VERSION = '^1.12.7'
+const OBSIDIAN_CLI_VERSION = '^1.15.0'
 
 /**
  * Error thrown when the Obsidian CLI returns a non-zero exit code or when CLI
@@ -151,6 +151,7 @@ export function getVault(): string | undefined {
 	return globalVault
 }
 
+/* eslint-disable unicorn/prefer-options-parameter -- Internal helper whose positional arguments mirror the CLI's command, key=value, and flag syntax across every wrapper */
 /**
  * Execute an Obsidian CLI command.
  *
@@ -176,6 +177,7 @@ export async function exec(
 	flags?: string[],
 	options?: { skipErrorCheck?: boolean; vault?: string },
 ): Promise<string> {
+	/* eslint-enable unicorn/prefer-options-parameter */
 	const compatible = await isCompatible()
 	if (!compatible) {
 		throw new ObsidianVersionError(resolvedCliVersion ?? 'unknown', OBSIDIAN_CLI_VERSION)

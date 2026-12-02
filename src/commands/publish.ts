@@ -11,12 +11,11 @@ const publishSiteInfoSchema = z.object({
 export type PublishSiteInfo = z.infer<typeof publishSiteInfoSchema>
 
 export type PublishStatusOptions = Simplify<
-	FileOrPath &
-		Vault & {
-			changed?: boolean
-			deleted?: boolean
-			new?: boolean
-		}
+	Vault & {
+		changed?: boolean
+		deleted?: boolean
+		new?: boolean
+	}
 >
 
 export type PublishAddOptions = Simplify<FileOrPath & Vault & { changed?: boolean }>
@@ -69,8 +68,6 @@ export async function listTotal(options?: Vault): Promise<number> {
  * CLI command: `publish:status`
  *
  * @param options - Command options.
- * @param options.file - File name.
- * @param options.path - File path.
  * @param options.new - Show new files only.
  * @param options.changed - Show changed files only.
  * @param options.deleted - Show deleted files only.
@@ -79,15 +76,6 @@ export async function listTotal(options?: Vault): Promise<number> {
  * @throws {ObsidianError} If the CLI returns an error.
  */
 export async function status(options?: PublishStatusOptions): Promise<string> {
-	const parameters: Record<string, number | string> = {}
-	if (options?.file !== undefined && options.file !== '') {
-		parameters.file = options.file
-	}
-
-	if (options?.path !== undefined && options.path !== '') {
-		parameters.path = options.path
-	}
-
 	const flags: string[] = []
 	if (options?.new) {
 		flags.push('new')
@@ -103,7 +91,7 @@ export async function status(options?: PublishStatusOptions): Promise<string> {
 
 	const result = await exec(
 		'publish:status',
-		parameters,
+		undefined,
 		flags.length > 0 ? flags : undefined,
 		options,
 	)

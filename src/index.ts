@@ -78,7 +78,12 @@ export {
 }
 
 // Re-export all types from command modules at the top level
-export type { BaseCreateOptions, BaseQueryOptions, BaseQueryResult } from './commands/base'
+export type {
+	BaseCreateOptions,
+	BaseQueryOptions,
+	BaseQueryResult,
+	BaseView,
+} from './commands/base'
 
 export type { BookmarkAddOptions, BookmarkInfo } from './commands/bookmark'
 export type { CommandExecuteOptions, CommandListOptions } from './commands/command'
@@ -155,7 +160,7 @@ export type {
 	ThemeUninstallOptions,
 } from './commands/theme'
 export type { UniqueCreateOptions } from './commands/unique'
-export type { VaultInfo, VaultInfoOptions, VaultListItem, VaultOpenOptions } from './commands/vault'
+export type { VaultInfo, VaultInfoOptions, VaultListItem } from './commands/vault'
 export type { WebOpenOptions } from './commands/web'
 export type { WordCountInfo } from './commands/wordcount'
 export type {
