@@ -63,4 +63,29 @@ describe('daily note operations', () => {
 		const afterPrepend = await file.read({ path: dailyPath })
 		expect(afterPrepend).toContain('prepended to daily')
 	})
+
+	it('appends and prepends to a heading section of the daily note', async () => {
+		dailyPath = await daily.path()
+		await file.create({
+			content: '# Log\n\nfirst entry\n\n# Other\n\nunrelated',
+			overwrite: true,
+			path: dailyPath,
+		})
+
+		await daily.append({ content: 'appended to log', heading: 'Log' })
+		const afterAppend = await file.read({ path: dailyPath })
+		expect(afterAppend.indexOf('appended to log')).toBeGreaterThan(
+			afterAppend.indexOf('first entry'),
+		)
+		expect(afterAppend.indexOf('appended to log')).toBeLessThan(afterAppend.indexOf('# Other'))
+
+		await daily.prepend({ content: 'prepended to other', heading: 'Other' })
+		const afterPrepend = await file.read({ path: dailyPath })
+		expect(afterPrepend.indexOf('prepended to other')).toBeGreaterThan(
+			afterPrepend.indexOf('# Other'),
+		)
+		expect(afterPrepend.indexOf('prepended to other')).toBeLessThan(
+			afterPrepend.indexOf('unrelated'),
+		)
+	})
 })

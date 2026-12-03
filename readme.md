@@ -42,7 +42,7 @@ _Please note that this project is unofficial and not affiliated with or supporte
 
 <!-- /dependencies -->
 
-- [Obsidian](https://obsidian.md/download) 1.12.7+ (Desktop version)
+- [Obsidian](https://obsidian.md/download) 1.15.0+ (Desktop version)
 
 The [Obsidian CLI](https://obsidian.md/help/cli#Install+Obsidian+CLI) feature must be enabled in Obsidian:
 
@@ -168,12 +168,12 @@ Many functions accept `file` and `path` options to select a specific note. `file
 
 _Obsidian Bases (databases from frontmatter / properties)_
 
-| Function                              | Returns             | Description                       |
-| ------------------------------------- | ------------------- | --------------------------------- |
-| `list(options?: Vault)`               | `string[]`          | List all base files in the vault. |
-| `views(options?: VaultFile)`          | `string[]`          | List views in a base file.        |
-| `create(options?: BaseCreateOptions)` | `string`            | Create a new item in a base.      |
-| `query(options?: BaseQueryOptions)`   | `BaseQueryResult[]` | Query a base and return results.  |
+| Function                              | Returns             | Description                         |
+| ------------------------------------- | ------------------- | ----------------------------------- |
+| `list(options?: Vault)`               | `string[]`          | List all base files in the vault.   |
+| `views(options?: Vault)`              | `BaseView[]`        | List views in the active base file. |
+| `create(options?: BaseCreateOptions)` | `string`            | Create a new item in a base.        |
+| `query(options?: BaseQueryOptions)`   | `BaseQueryResult[]` | Query a base and return results.    |
 
 ### `bookmark`
 
@@ -194,13 +194,13 @@ _Obsidian Bases (databases from frontmatter / properties)_
 
 _Daily notes_
 
-| Function                                | Returns  | Description                              |
-| --------------------------------------- | -------- | ---------------------------------------- |
-| `open(options?: DailyOpenOptions)`      | `string` | Open today's daily note.                 |
-| `path(options?: Vault)`                 | `string` | Get the file path of today's daily note. |
-| `read(options?: Vault)`                 | `string` | Read today's daily note contents.        |
-| `append(options: DailyAppendOptions)`   | `string` | Append content to today's daily note.    |
-| `prepend(options: DailyPrependOptions)` | `string` | Prepend content to today's daily note.   |
+| Function                                | Returns  | Description                                                           |
+| --------------------------------------- | -------- | --------------------------------------------------------------------- |
+| `open(options?: DailyOpenOptions)`      | `string` | Open today's daily note.                                              |
+| `path(options?: Vault)`                 | `string` | Get the file path of today's daily note.                              |
+| `read(options?: Vault)`                 | `string` | Read today's daily note contents.                                     |
+| `append(options: DailyAppendOptions)`   | `string` | Append content to today's daily note or one of its heading sections.  |
+| `prepend(options: DailyPrependOptions)` | `string` | Prepend content to today's daily note or one of its heading sections. |
 
 ### `dev`
 
@@ -229,19 +229,19 @@ _File version diffs_
 
 ### `file`
 
-| Function                               | Returns    | Description                                     |
-| -------------------------------------- | ---------- | ----------------------------------------------- |
-| `list(options?: FileListOptions)`      | `string[]` | List files in the vault.                        |
-| `info(options?: VaultFile)`            | `FileInfo` | Show file info (name, path, size, dates, etc.). |
-| `read(options?: VaultFile)`            | `string`   | Read file contents.                             |
-| `create(options?: FileCreateOptions)`  | `void`     | Create a new file in the vault.                 |
-| `open(options?: FileOpenOptions)`      | `string`   | Open a file in Obsidian.                        |
-| `append(options: FileAppendOptions)`   | `void`     | Append content to a file.                       |
-| `prepend(options: FilePrependOptions)` | `void`     | Prepend content to a file.                      |
-| `move(options: FileMoveOptions)`       | `void`     | Move a file, preserving links.                  |
-| `rename(options: FileRenameOptions)`   | `void`     | Rename a file.                                  |
-| `delete(options?: FileDeleteOptions)`  | `void`     | Delete a file (moves to trash by default).      |
-| `total(options?: Vault)`               | `number`   | Return the total number of files.               |
+| Function                               | Returns    | Description                                               |
+| -------------------------------------- | ---------- | --------------------------------------------------------- |
+| `list(options?: FileListOptions)`      | `string[]` | List files in the vault.                                  |
+| `info(options?: VaultFile)`            | `FileInfo` | Show file info (name, path, size, dates, etc.).           |
+| `read(options?: VaultFile)`            | `string`   | Read file contents.                                       |
+| `create(options?: FileCreateOptions)`  | `void`     | Create a new file in the vault.                           |
+| `open(options?: FileOpenOptions)`      | `string`   | Open a file in Obsidian.                                  |
+| `append(options: FileAppendOptions)`   | `void`     | Append content to a file or one of its heading sections.  |
+| `prepend(options: FilePrependOptions)` | `void`     | Prepend content to a file or one of its heading sections. |
+| `move(options: FileMoveOptions)`       | `void`     | Move a file, preserving links.                            |
+| `rename(options: FileRenameOptions)`   | `void`     | Rename a file.                                            |
+| `delete(options?: FileDeleteOptions)`  | `void`     | Delete a file (moves to trash by default).                |
+| `total(options?: Vault)`               | `number`   | Return the total number of files.                         |
 
 ### `folder`
 
@@ -440,7 +440,6 @@ _Obsidian Sync_
 | `list()`                           | `string[]`        | List known vaults.                                     |
 | `listVerbose()`                    | `VaultListItem[]` | List vaults with names and paths.                      |
 | `info(options?: VaultInfoOptions)` | `VaultInfo`       | Show vault info (name, path, file/folder count, size). |
-| `open(options: VaultOpenOptions)`  | `string`          | Open a vault by name.                                  |
 | `total()`                          | `number`          | Return the total number of known vaults.               |
 
 ### `web`
@@ -668,9 +667,9 @@ Getting Obsidian CLI working in CI was a bit of an ordeal, which benefited from 
 
 [Issues](https://github.com/kitschpatrol/obsidian-ts/issues) are welcome and appreciated.
 
-Please open an issue to discuss changes before submitting a pull request. Unsolicited PRs (especially AI-generated ones) are unlikely to be merged.
+Please open an issue to discuss changes before submitting a pull request. Unsolicited PRs are unlikely to be merged.
 
-This repository uses [@kitschpatrol/shared-config](https://github.com/kitschpatrol/shared-config) (via its `ksc` CLI) for linting and formatting, plus [MDAT](https://github.com/kitschpatrol/mdat) for readme placeholder expansion.
+This repository uses [ksc](https://github.com/kitschpatrol/shared-config) to handle linting and formatting with the usual tools, plus [mdat](https://github.com/kitschpatrol/mdat) for readme placeholder expansion, and [chagent](https://github.com/kitschpatrol/chagent) to maintain the [changelog](changelog.md).
 
 <!-- /contributing -->
 

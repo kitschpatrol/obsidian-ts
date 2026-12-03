@@ -30,10 +30,12 @@ export type FileCreateOptions = Simplify<
 	}
 >
 
-export type FileAppendOptions = Simplify<FileOrPath & Vault & { content: string; inline?: boolean }>
+export type FileAppendOptions = Simplify<
+	FileOrPath & Vault & { content: string; heading?: string; inline?: boolean }
+>
 
 export type FilePrependOptions = Simplify<
-	FileOrPath & Vault & { content: string; inline?: boolean }
+	FileOrPath & Vault & { content: string; heading?: string; inline?: boolean }
 >
 
 export type FileMoveOptions = Simplify<FileOrPath & Vault & { to: string }>
@@ -220,7 +222,7 @@ export async function read(options?: VaultFile): Promise<string> {
 }
 
 /**
- * Append content to the end of a file.
+ * Append content to the end of a file, or to the end of a heading section.
  *
  * CLI command: `append`
  *
@@ -228,6 +230,8 @@ export async function read(options?: VaultFile): Promise<string> {
  * @param options.file - File name.
  * @param options.path - File path.
  * @param options.content - Content to append (supports `\n` for newlines).
+ * @param options.heading - Target heading section (heading text without the
+ *   leading `#`). The CLI throws if the heading is not found.
  * @param options.inline - Append without trailing newline.
  * @throws {ObsidianError} If the CLI returns an error.
  */
@@ -241,6 +245,10 @@ export async function append(options: FileAppendOptions): Promise<void> {
 		parameters.path = options.path
 	}
 
+	if (options.heading !== undefined && options.heading !== '') {
+		parameters.heading = options.heading
+	}
+
 	const flags: string[] = []
 	if (options.inline) {
 		flags.push('inline')
@@ -250,7 +258,8 @@ export async function append(options: FileAppendOptions): Promise<void> {
 }
 
 /**
- * Prepend content to the beginning of a file.
+ * Prepend content to the beginning of a file (after any frontmatter), or to the
+ * start of a heading section.
  *
  * CLI command: `prepend`
  *
@@ -258,6 +267,8 @@ export async function append(options: FileAppendOptions): Promise<void> {
  * @param options.file - File name.
  * @param options.path - File path.
  * @param options.content - Content to prepend.
+ * @param options.heading - Target heading section (heading text without the
+ *   leading `#`). The CLI throws if the heading is not found.
  * @param options.inline - Prepend without trailing newline.
  * @throws {ObsidianError} If the CLI returns an error.
  */
@@ -269,6 +280,10 @@ export async function prepend(options: FilePrependOptions): Promise<void> {
 
 	if (options.path !== undefined && options.path !== '') {
 		parameters.path = options.path
+	}
+
+	if (options.heading !== undefined && options.heading !== '') {
+		parameters.heading = options.heading
 	}
 
 	const flags: string[] = []

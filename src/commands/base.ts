@@ -1,6 +1,6 @@
 import type { Simplify } from 'type-fest'
 import { z } from 'zod'
-import type { FileOrPath, Vault, VaultFile } from '../types'
+import type { FileOrPath, Vault } from '../types'
 import { exec } from '../exec'
 import { parseJsonWith, parseLines, stripPrefix } from '../parse'
 
@@ -28,6 +28,11 @@ const baseQueryResultSchema = z.object({
 })
 export type BaseQueryResult = z.infer<typeof baseQueryResultSchema>
 
+export type BaseView = {
+	name: string
+	type: string
+}
+
 /**
  * List all base files in the vault.
  *
@@ -42,26 +47,30 @@ export async function list(options?: Vault): Promise<string[]> {
 }
 
 /**
- * List views in a base file.
+ * List views in the active base file.
  *
  * CLI command: `base:views`
  *
- * @returns List of view names in the base file.
- * @throws {ObsidianError} If the CLI returns an error.
+ * The CLI only reads the currently active file, so open the base first (e.g.
+ * with `file.open()`).
+ *
+ * @returns Views in the active base file, each with its name and type.
+ * @throws {ObsidianError} If the CLI returns an error, for example when no base
+ *   file is active.
  */
-export async function views(options?: VaultFile): Promise<string[]> {
-	const parameters: Record<string, number | string> = {}
-	if (options?.file !== undefined && options.file !== '') {
-		parameters.file = options.file
+export async function views(options?: Vault): Promise<BaseView[]> {
+	const output = await exec('base:views', undefined, undefined, options)
+
+	if (output.startsWith('No ')) {
+		return []
 	}
 
-	if (options?.path !== undefined && options.path !== '') {
-		parameters.path = options.path
-	}
-
-	const output = await exec('base:views', parameters, undefined, options)
-
-	return parseLines(output)
+	return parseLines(output).map((line) => {
+		const separatorIndex = line.lastIndexOf('\t')
+		return separatorIndex === -1
+			? { name: line, type: '' }
+			: { name: line.slice(0, separatorIndex), type: line.slice(separatorIndex + 1) }
+	})
 }
 
 /**

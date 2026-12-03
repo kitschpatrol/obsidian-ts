@@ -8,6 +8,7 @@ export type DailyOpenOptions = Simplify<Vault & { paneType?: PaneType }>
 export type DailyAppendOptions = Simplify<
 	Vault & {
 		content: string
+		heading?: string
 		inline?: boolean
 		open?: boolean
 		paneType?: PaneType
@@ -17,6 +18,7 @@ export type DailyAppendOptions = Simplify<
 export type DailyPrependOptions = Simplify<
 	Vault & {
 		content: string
+		heading?: string
 		inline?: boolean
 		open?: boolean
 		paneType?: PaneType
@@ -77,12 +79,14 @@ export async function read(options?: Vault): Promise<string> {
 }
 
 /**
- * Append content to today's daily note.
+ * Append content to today's daily note, or to the end of a heading section.
  *
  * CLI command: `daily:append`
  *
  * @param options - Command options.
  * @param options.content - Content to append.
+ * @param options.heading - Target heading section (heading text without the
+ *   leading `#`). The CLI throws if the heading is not found.
  * @param options.inline - Append without trailing newline.
  * @param options.open - Open file after adding.
  * @param options.paneType - Pane type to open in: `tab`, `split`, or `window`.
@@ -94,6 +98,10 @@ export async function append(options: DailyAppendOptions): Promise<string> {
 	const parameters: Record<string, number | string> = { content: options.content }
 	if (options.paneType !== undefined) {
 		parameters.paneType = options.paneType
+	}
+
+	if (options.heading !== undefined && options.heading !== '') {
+		parameters.heading = options.heading
 	}
 
 	const flags: string[] = []
@@ -116,12 +124,14 @@ export async function append(options: DailyAppendOptions): Promise<string> {
 }
 
 /**
- * Prepend content to today's daily note.
+ * Prepend content to today's daily note, or to the start of a heading section.
  *
  * CLI command: `daily:prepend`
  *
  * @param options - Command options.
  * @param options.content - Content to prepend.
+ * @param options.heading - Target heading section (heading text without the
+ *   leading `#`). The CLI throws if the heading is not found.
  * @param options.inline - Prepend without trailing newline.
  * @param options.open - Open file after adding.
  * @param options.paneType - Pane type to open in: `tab`, `split`, or `window`.
@@ -133,6 +143,10 @@ export async function prepend(options: DailyPrependOptions): Promise<string> {
 	const parameters: Record<string, number | string> = { content: options.content }
 	if (options.paneType !== undefined) {
 		parameters.paneType = options.paneType
+	}
+
+	if (options.heading !== undefined && options.heading !== '') {
+		parameters.heading = options.heading
 	}
 
 	const flags: string[] = []

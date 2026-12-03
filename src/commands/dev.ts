@@ -265,7 +265,8 @@ export async function mobile(options: DevMobileOptions): Promise<string> {
  *
  * @param options - Command options.
  * @param options.code - JavaScript code to execute (has access to the `app`
- *   context).
+ *   context). Supports top-level `await` and multiple statements; use `return`
+ *   to produce the result.
  *
  * @returns The evaluation result.
  */
