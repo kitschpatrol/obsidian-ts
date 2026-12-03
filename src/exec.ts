@@ -174,7 +174,6 @@ export function getVault(): string | undefined {
 	return globalVault
 }
 
-/* eslint-disable unicorn/prefer-options-parameter -- Internal helper whose positional arguments mirror the CLI's command, key=value, and flag syntax across every wrapper */
 /**
  * Execute an Obsidian CLI command.
  *
@@ -188,6 +187,8 @@ export function getVault(): string | undefined {
  * @param options.skipErrorCheck - Skip the `Error:` prefix check on stdout
  *   (used by content-returning commands).
  * @param options.vault - Override the default vault name.
+ * @param retryTimeout - For a repeatable read, kill a stalled CLI process after
+ *   this many milliseconds and retry it once.
  *
  * @returns Trimmed stdout from the CLI.
  * @throws {ObsidianNotFoundError} If the binary is not on PATH.
@@ -199,8 +200,8 @@ export async function exec(
 	parameters?: Record<string, number | string>,
 	flags?: string[],
 	options?: { skipErrorCheck?: boolean; vault?: string },
+	retryTimeout?: number,
 ): Promise<string> {
-	/* eslint-enable unicorn/prefer-options-parameter */
 	const binary = globalBinary
 	const vault = options?.vault ?? globalVault
 	const version = await getCliVersion(binary, vault)
@@ -235,13 +236,19 @@ export async function exec(
 		args.push(...flags)
 	}
 
-	return runCli(binary, args, options?.skipErrorCheck)
+	return runCli(binary, args, { retryTimeout, skipErrorCheck: options?.skipErrorCheck })
 }
 
-async function runCli(binary: string, args: string[], skipErrorCheck = false): Promise<string> {
-	log.debug(`${binary} ${args.join(' ')}`)
+async function runCli(
+	binary: string,
+	args: string[],
+	{
+		retryTimeout,
+		skipErrorCheck = false,
+	}: { retryTimeout?: number; skipErrorCheck?: boolean } = {},
+): Promise<string> {
 	try {
-		const result = await x(binary, args, { throwOnError: true })
+		const result = await runProcess(binary, args, retryTimeout)
 		const output = result.stdout.trim()
 
 		// Instead of returning a non-zero value and logging an error to `stderr`,
@@ -274,6 +281,33 @@ async function runCli(binary: string, args: string[], skipErrorCheck = false): P
 		}
 
 		throw error
+	}
+}
+
+async function runProcess(binary: string, args: string[], retryTimeout?: number) {
+	for (let attempt = 1; ; attempt++) {
+		log.debug(`${binary} ${args.join(' ')}`)
+		const signal = retryTimeout === undefined ? undefined : AbortSignal.timeout(retryTimeout)
+		try {
+			return await x(binary, args, {
+				nodeOptions: signal && { killSignal: 'SIGKILL', signal },
+				throwOnError: true,
+			})
+		} catch (error) {
+			if (!signal?.aborted) {
+				throw error
+			}
+
+			if (attempt === 2) {
+				throw new ObsidianError(
+					`Obsidian CLI timed out after two attempts: ${binary} ${args.join(' ')}`,
+					'',
+					'',
+					undefined,
+					{ cause: error },
+				)
+			}
+		}
 	}
 }
 

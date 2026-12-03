@@ -23,7 +23,8 @@ export type HotkeyGetOptions = Simplify<Vault & { id: string }>
  */
 export async function list(options?: Vault): Promise<HotkeyInfo[]> {
 	const parameters: Record<string, number | string> = { format: 'json' }
-	const output = await exec('hotkeys', parameters, ['verbose', 'all'], options)
+	// The CLI can stall while returning the full list. This read is safe to repeat.
+	const output = await exec('hotkeys', parameters, ['verbose', 'all'], options, 10_000)
 
 	return output.startsWith('No ') ? [] : parseJsonWith(output, z.array(hotkeyInfoSchema))
 }
