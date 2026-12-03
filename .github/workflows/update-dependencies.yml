@@ -55,7 +55,7 @@ jobs:
               (rendered at https://obsidian.md/help/cli). Its commit history in
               obsidianmd/obsidian-help shows what changed and when.
             - Release notes at https://obsidian.md/changelog/ for every version
-              after the one CI tests (the setup-obsidian `version` input in
+              after the one CI tests (`OBSIDIAN_TEST_VERSION` in
               .github/workflows/ci.yml).
 
             Compare every documented command, parameter, flag, and output format
@@ -70,7 +70,7 @@ jobs:
               ones; remove wrappers for commands the CLI dropped. These are
               consumer-facing breaking changes permitted while the project is
               0.x; recommend a minor release for them.
-            - Set the setup-obsidian `version` in .github/workflows/ci.yml to
+            - Set `OBSIDIAN_TEST_VERSION` in .github/workflows/ci.yml to
               the latest release so the PR's CI tests run against it.
             - When a wrapper relies on behavior missing from the current minimum,
               raise OBSIDIAN_CLI_VERSION in src/exec.ts and the Obsidian

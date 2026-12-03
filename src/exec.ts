@@ -1,9 +1,10 @@
-import { coerce, satisfies } from 'semver'
+import { satisfies, valid } from 'semver'
 import { NonZeroExitError, x } from 'tinyexec'
 import { log } from './log'
 
 const OBSIDIAN_CLI_DOCS_URL = 'https://obsidian.md/help/cli'
-const OBSIDIAN_CLI_VERSION = '^1.15.0'
+const OBSIDIAN_CLI_VERSION = '^1.15.1'
+const VERSION_REGEX = /^(\S+)\s+\(installer\s+(\S+)\)$/v
 
 /**
  * Error thrown when the Obsidian CLI returns a non-zero exit code or when CLI
@@ -63,54 +64,77 @@ export class ObsidianVersionError extends Error {
 	}
 }
 
+export type VersionInfo = { installer: string; version: string }
+
+/** Parse the desktop and installer versions reported by the CLI. */
+export function parseVersion(output: string): VersionInfo {
+	const [, version = '', installer = ''] = VERSION_REGEX.exec(output) ?? []
+	if (valid(version) === null || valid(installer) === null) {
+		throw new ObsidianError(`Invalid version string: ${output}`, '', output, undefined)
+	}
+
+	return { installer, version }
+}
+
 let globalVault: string | undefined
 let globalBinary = 'obsidian'
-
-let compatibilityPromise: Promise<boolean> | undefined
-let resolvedCliVersion: string | undefined
+let cachedVersion: undefined | { binary: string; vault?: string; version: Promise<string> }
 
 /**
  * Check whether the installed Obsidian CLI version is semver-compatible with
  * the version range required by this library ({@link OBSIDIAN_CLI_VERSION}).
  *
- * The result is memoized at the module level — only the first call invokes the
- * CLI `version` command; subsequent calls return the cached result.
+ * The version is cached for the current binary and vault. A failed probe can be
+ * retried on the next call.
  *
  * @returns `true` if the CLI version satisfies the required range, `false`
  *   otherwise.
  * @throws {ObsidianNotFoundError} If the Obsidian CLI binary is not on PATH.
+ * @throws {ObsidianError} If the CLI fails or reports an unrecognized version.
  */
 export async function isCompatible(): Promise<boolean> {
-	// eslint-disable-next-line ts/prefer-nullish-coalescing
-	if (compatibilityPromise === undefined) {
-		// eslint-disable-next-line unicorn/prefer-await -- Memoizes the in-flight promise, which awaiting would not
-		compatibilityPromise = checkCompatibility().catch((error: unknown) => {
-			// Clear the cached promise so transient failures can be retried
-			compatibilityPromise = undefined
-			throw error
-		})
-	}
-
-	return compatibilityPromise
+	return satisfies(await getCliVersion(globalBinary, globalVault), OBSIDIAN_CLI_VERSION)
 }
 
-async function checkCompatibility(): Promise<boolean> {
-	try {
-		const result = await x(globalBinary, ['version'], { throwOnError: true })
-		const raw = result.stdout.trim()
-		const parsed = coerce(raw)
-		if (!parsed) {
-			throw new Error(`Could not parse Obsidian CLI version from: ${raw}`)
-		}
+async function getCliVersion(binary: string, vault?: string): Promise<string> {
+	if (cachedVersion?.binary === binary && cachedVersion.vault === vault) {
+		return cachedVersion.version
+	}
 
-		resolvedCliVersion = parsed.version
-		return satisfies(resolvedCliVersion, OBSIDIAN_CLI_VERSION)
+	const entry = { binary, vault, version: readCliVersion(binary, vault) }
+	cachedVersion = entry
+	try {
+		return await entry.version
 	} catch (error) {
-		if (isSpawnError(error) || isNotFoundError(error)) {
-			throw new ObsidianNotFoundError(globalBinary)
+		if (cachedVersion === entry) {
+			cachedVersion = undefined
 		}
 
 		throw error
+	}
+}
+
+async function readCliVersion(binary: string, vault?: string): Promise<string> {
+	const args = vault === undefined || vault === '' ? ['version'] : [`vault=${vault}`, 'version']
+	const deadline = Date.now() + 5000
+	for (;;) {
+		try {
+			const output = await runCli(binary, args)
+			return valid(output) ?? parseVersion(output).version
+		} catch (error) {
+			// A newly opened vault can accept CLI requests before registering its commands.
+			if (
+				!(error instanceof ObsidianError) ||
+				!error.stdout.startsWith('Error: Command "version" not found.') ||
+				Date.now() >= deadline
+			) {
+				throw error
+			}
+
+			await new Promise<void>((resolve) => {
+				setTimeout(resolve, 100)
+			})
+		}
 	}
 }
 
@@ -140,8 +164,7 @@ export function configure(options: { binary?: string; vault?: null | string }): 
 	}
 
 	globalBinary = options.binary
-	compatibilityPromise = undefined
-	resolvedCliVersion = undefined
+	cachedVersion = undefined
 }
 
 /**
@@ -178,14 +201,15 @@ export async function exec(
 	options?: { skipErrorCheck?: boolean; vault?: string },
 ): Promise<string> {
 	/* eslint-enable unicorn/prefer-options-parameter */
-	const compatible = await isCompatible()
-	if (!compatible) {
-		throw new ObsidianVersionError(resolvedCliVersion ?? 'unknown', OBSIDIAN_CLI_VERSION)
+	const binary = globalBinary
+	const vault = options?.vault ?? globalVault
+	const version = await getCliVersion(binary, vault)
+	if (!satisfies(version, OBSIDIAN_CLI_VERSION)) {
+		throw new ObsidianVersionError(version, OBSIDIAN_CLI_VERSION)
 	}
 
 	const args: string[] = []
 
-	const vault = options?.vault ?? globalVault
 	if (vault !== undefined && vault !== '') {
 		args.push(`vault=${vault}`)
 	}
@@ -211,17 +235,20 @@ export async function exec(
 		args.push(...flags)
 	}
 
-	log.debug(`${globalBinary} ${args.join(' ')}`)
+	return runCli(binary, args, options?.skipErrorCheck)
+}
 
+async function runCli(binary: string, args: string[], skipErrorCheck = false): Promise<string> {
+	log.debug(`${binary} ${args.join(' ')}`)
 	try {
-		const result = await x(globalBinary, args, { throwOnError: true })
+		const result = await x(binary, args, { throwOnError: true })
 		const output = result.stdout.trim()
 
 		// Instead of returning a non-zero value and logging an error to `stderr`,
 		// some errors return a string-based description on `stdout` and swallow the
 		// error with a `0` return value. In these cases, `obsidian-ts` fishes the
 		// error message out of the string and throws.
-		if (!options?.skipErrorCheck && output.startsWith('Error:')) {
+		if (!skipErrorCheck && output.startsWith('Error:')) {
 			throw new ObsidianError(
 				output.slice('Error:'.length).trim(),
 				result.stderr,
@@ -232,6 +259,10 @@ export async function exec(
 
 		return output
 	} catch (error) {
+		if (isSpawnError(error) || isNotFoundError(error)) {
+			throw new ObsidianNotFoundError(binary)
+		}
+
 		if (error instanceof NonZeroExitError && error.output) {
 			throw new ObsidianError(
 				error.output.stderr.trim(),
@@ -240,10 +271,6 @@ export async function exec(
 				error.output.exitCode,
 				{ cause: error },
 			)
-		}
-
-		if (isSpawnError(error)) {
-			throw new ObsidianNotFoundError(globalBinary)
 		}
 
 		throw error

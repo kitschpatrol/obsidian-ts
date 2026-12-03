@@ -1,15 +1,8 @@
-import { z } from 'zod'
+import type { VersionInfo } from '../exec'
 import type { Vault } from '../types'
-import { exec, ObsidianError } from '../exec'
+import { exec, parseVersion } from '../exec'
 
-/** Matches "1.2.3 (installer 4.5.6)" version output */
-const VERSION_REGEX = /^([\d.]+)\s+\(installer\s+([\d.]+)\)$/v
-
-const versionInfoSchema = z.object({
-	installer: z.string(),
-	version: z.string(),
-})
-export type VersionInfo = z.infer<typeof versionInfoSchema>
+export type { VersionInfo } from '../exec'
 
 /**
  * Show the Obsidian version.
@@ -17,17 +10,10 @@ export type VersionInfo = z.infer<typeof versionInfoSchema>
  * CLI command: `version`
  *
  * @returns The Obsidian version and installer version.
- * @throws {Error} If the version string cannot be parsed.
+ * @throws {ObsidianError} If the version string cannot be parsed.
  */
 export async function version(): Promise<VersionInfo> {
-	const result = await exec('version')
-
-	const match = VERSION_REGEX.exec(result)
-	if (!match) {
-		throw new ObsidianError(`Invalid version string: ${result}`, '', result, undefined)
-	}
-
-	return versionInfoSchema.parse({ installer: match[2], version: match[1] })
+	return parseVersion(await exec('version'))
 }
 
 /**

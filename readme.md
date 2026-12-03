@@ -42,7 +42,7 @@ _Please note that this project is unofficial and not affiliated with or supporte
 
 <!-- /dependencies -->
 
-- [Obsidian](https://obsidian.md/download) 1.15.0+ (Desktop version)
+- [Obsidian Desktop](https://obsidian.md/download), stable 1.x releases from 1.15.1 (`^1.15.1`).
 
 The [Obsidian CLI](https://obsidian.md/help/cli#Install+Obsidian+CLI) feature must be enabled in Obsidian:
 
@@ -50,7 +50,7 @@ The [Obsidian CLI](https://obsidian.md/help/cli#Install+Obsidian+CLI) feature mu
 2. Enable Command line interface.
 3. Follow the prompt to register Obsidian CLI.
 
-The Obsidian binary directory must be on your PATH.
+Keep Obsidian running and make sure the registered `obsidian` command is on your PATH. Obsidian's CLI installation guide calls for desktop installer 1.12.7 or newer.
 
 ### Installation
 
@@ -490,9 +490,13 @@ obsidian.setLogger(getChildLogger(log, 'obsidian-ts'))
 
 ## Version compatibility
 
-This `obsidian-ts` library follows [semver](https://semver.org/). The library's major version tracks breaking changes to its own API.
+While `obsidian-ts` is at 0.x, minor releases can introduce breaking changes to its API or requirements.
 
-On the first CLI command invocation, `obsidian-ts` automatically checks that the installed Obsidian CLI version is compatible with the library's supported range. If the version is incompatible, an `ObsidianVersionError` is thrown. You can also check compatibility explicitly:
+The minimum desktop version is 1.15.1 because `dev.evaluate()` supports top-level `await`. [Obsidian 1.15.1 release notes](https://obsidian.md/changelog/2026-11-12-desktop-v1.15.1/)
+
+Before running a command, the library checks the desktop app version reported by `obsidian version` against `^1.15.1`. It caches the result for the current binary and vault. Commands throw `ObsidianVersionError` for versions outside the range, including prereleases. `general.version()` also reports the installer version.
+
+Use `isCompatible()` to get a boolean for a recognized app version. If the CLI is missing, fails to run, or returns unrecognized version output, the promise rejects.
 
 ```ts
 import obsidian from 'obsidian-ts'
@@ -510,7 +514,7 @@ The `obsidian` binary is not on your PATH.
 
 - **`ObsidianVersionError`**
 
-The installed CLI version is outside the supported range.
+The desktop version reported by the CLI is outside the supported range.
 
 - **`ObsidianError`**
 
