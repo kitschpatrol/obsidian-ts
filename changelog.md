@@ -5,11 +5,49 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschpatrol/chagent).
+
+## [0.4.0] - 2026-12-02
+
+### Added
+
+- Add a `heading` option to `file.append()`, `file.prepend()`, `daily.append()`, and `daily.prepend()` to insert content at the end or start of a named heading section.
+
+### Changed
+
+- **Breaking:** Require Obsidian Desktop `^1.15.1` and reject prerelease versions during compatibility checks.
+- **Breaking:** Make `base.views()` read the active base file, accept only a vault override, and return the new exported `BaseView` objects with `name` and `type` fields. Return an empty array when the base has no views.
+- **Breaking:** Drop the ignored `file` and `path` options from `publish.status()` and `PublishStatusOptions`.
+- **Breaking:** Adopt type-fest 6 in the published type declarations, raising the supported TypeScript minimum to 6.0.
+
+### Removed
+
+- **Breaking:** Remove `vault.open()` and `VaultOpenOptions` because `vault:open` is available only in Obsidian’s interactive TUI.
+
+### Fixed
+
+- Check compatibility in the target vault, cache the version for the current binary and vault, and retry the version probe for up to five seconds while a newly opened vault registers its commands.
+- Validate semantic versions in compatibility checks and `general.version()`, report malformed output as `ObsidianError`, and consistently report a missing CLI binary as `ObsidianNotFoundError` on Windows.
+- Retry `hotkey.list()` once if it stalls for 10 seconds and throw `ObsidianError` if the second attempt also times out.
+- Require tinyexec `^1.4.0` to fix Windows batch-script argument escaping and preserve multibyte CLI output split across stream chunks.
+
+### Documentation
+
+- Clarify how to register the CLI and keep Obsidian running, distinguish the desktop app requirement from the installer requirement, and explain when `isCompatible()` rejects.
+- Document top-level `await`, multiple statements, and how to return a result from `dev.evaluate()`.
+- Document heading syntax and missing-heading errors for note edits, and clarify that `file.prepend()` inserts content after any existing frontmatter.
+- Explain that 0.x minor releases can change public APIs or requirements.
+- Update the contributor guide’s pull request guidance and document chagent’s role in maintaining the changelog.
 
 ### Maintenance
 
 - Retry the Obsidian installer up to three times in Windows CI when it exits without installing the executable.
+- Update runtime requirements for lognow and semver.
+- Add a maintained changelog and run chagent during the release version bump to generate changelog entries.
+- Refresh chagent, shared-config, tsdown, Vitest, pnpm, and GitHub Actions dependencies. Update pnpm’s release-age exceptions and enable installation of the tsdown contributor skill.
+- Test against Obsidian 1.15.1 on Linux, macOS, and Windows, and verify that the desktop and installer versions match the CI configuration.
+- Add test coverage for heading-targeted edits, active base views, disabled Publish, top-level `await`, compatibility probes, and hotkey listing timeouts.
+- Stop tracking local Claude Code settings.
 
 ## [0.3.2] - 2026-11-01
 
@@ -110,10 +148,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Set up TypeScript builds and declarations, linting and formatting, parser and live-vault tests, and npm/GitHub release tooling.
 
-[Unreleased]: https://github.com/kitschpatrol/obsidian-ts/compare/v0.3.2...HEAD
 [0.1.0]: https://github.com/kitschpatrol/obsidian-ts/releases/tag/v0.1.0
 [0.2.0]: https://github.com/kitschpatrol/obsidian-ts/compare/v0.1.0...v0.2.0
 [0.2.1]: https://github.com/kitschpatrol/obsidian-ts/compare/v0.2.0...v0.2.1
 [0.3.0]: https://github.com/kitschpatrol/obsidian-ts/compare/v0.2.1...v0.3.0
 [0.3.1]: https://github.com/kitschpatrol/obsidian-ts/compare/v0.3.0...v0.3.1
 [0.3.2]: https://github.com/kitschpatrol/obsidian-ts/compare/v0.3.1...v0.3.2
+[0.4.0]: https://github.com/kitschpatrol/obsidian-ts/compare/v0.3.2...v0.4.0
