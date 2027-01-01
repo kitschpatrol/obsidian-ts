@@ -27,7 +27,7 @@ export type BookmarkAddOptions = Simplify<
  *
  * CLI command: `bookmarks`
  *
- * @returns Array of bookmark objects with title, path, and type.
+ * @returns Array of bookmark objects with title, type, and value.
  * @throws {ObsidianError} If the CLI returns an error.
  */
 export async function list(options?: Vault): Promise<BookmarkInfo[]> {

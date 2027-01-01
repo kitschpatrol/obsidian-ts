@@ -1,4 +1,3 @@
-import type { Simplify } from 'type-fest'
 import { z } from 'zod'
 import type { Vault } from '../types'
 import { exec } from '../exec'
@@ -19,29 +18,16 @@ const vaultListItemSchema = z.object({
 })
 export type VaultListItem = z.infer<typeof vaultListItemSchema>
 
-export type VaultInfoOptions = Simplify<
-	Vault & { info?: 'files' | 'folders' | 'name' | 'path' | 'size' }
->
-
 /**
  * Show vault info (name, path, file/folder count, size).
  *
  * CLI command: `vault`
  *
- * @param options - Command options.
- * @param options.info - Return specific info only: `name`, `path`, `files`,
- *   `folders`, or `size`.
- *
- * @returns Vault metadata as key-value pairs.
+ * @returns Vault name, path, file and folder counts, and size.
  * @throws {ObsidianError} If the CLI returns an error.
  */
-export async function info(options?: VaultInfoOptions): Promise<VaultInfo> {
-	const parameters: Record<string, number | string> = {}
-	if (options?.info !== undefined) {
-		parameters.info = options.info
-	}
-
-	const output = await exec('vault', parameters, undefined, options)
+export async function info(options?: Vault): Promise<VaultInfo> {
+	const output = await exec('vault', undefined, undefined, options)
 
 	return parseKeyValueWith(output, vaultInfoSchema)
 }

@@ -38,3 +38,25 @@ describe('views', () => {
 		])
 	})
 })
+
+describe('views by file', () => {
+	it('lists the views of a base file by path without opening it', async () => {
+		await file.create({
+			content: 'views:\n  - type: table\n    name: By Path\n',
+			overwrite: true,
+			path: '_test_views_path.base',
+		})
+		const result = await base.views({ path: '_test_views_path.base' })
+		expect(result).toEqual([{ name: 'By Path', type: 'table' }])
+	})
+
+	it('lists the views of a base file by name', async () => {
+		await file.create({
+			content: 'views:\n  - type: cards\n    name: By Name\n',
+			overwrite: true,
+			path: '_test_views_name.base',
+		})
+		const result = await base.views({ file: '_test_views_name' })
+		expect(result).toEqual([{ name: 'By Name', type: 'cards' }])
+	})
+})

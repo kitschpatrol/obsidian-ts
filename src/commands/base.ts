@@ -11,9 +11,12 @@ export type BaseCreateOptions = Simplify<
 			name?: string
 			newTab?: boolean
 			open?: boolean
+			raw?: boolean
 			view?: string
 		}
 >
+
+export type BaseViewsOptions = Simplify<FileOrPath & Vault>
 
 export type BaseQueryOptions = Simplify<
 	FileOrPath &
@@ -47,19 +50,29 @@ export async function list(options?: Vault): Promise<string[]> {
 }
 
 /**
- * List views in the active base file.
+ * List views in a base file.
  *
  * CLI command: `base:views`
  *
- * The CLI only reads the currently active file, so open the base first (e.g.
- * with `file.open()`).
+ * @param options - Command options.
+ * @param options.file - Base file name (default: active file).
+ * @param options.path - Base file path (default: active file).
  *
- * @returns Views in the active base file, each with its name and type.
- * @throws {ObsidianError} If the CLI returns an error, for example when no base
- *   file is active.
+ * @returns Views in the base file, each with its name and type.
+ * @throws {ObsidianError} If the CLI returns an error, for example when the
+ *   file is not found or no base file is active.
  */
-export async function views(options?: Vault): Promise<BaseView[]> {
-	const output = await exec('base:views', undefined, undefined, options)
+export async function views(options?: BaseViewsOptions): Promise<BaseView[]> {
+	const parameters: Record<string, number | string> = {}
+	if (options?.file !== undefined && options.file !== '') {
+		parameters.file = options.file
+	}
+
+	if (options?.path !== undefined && options.path !== '') {
+		parameters.path = options.path
+	}
+
+	const output = await exec('base:views', parameters, undefined, options)
 
 	if (output.startsWith('No ')) {
 		return []
@@ -83,9 +96,12 @@ export async function views(options?: Vault): Promise<BaseView[]> {
  * @param options.path - Base file path.
  * @param options.view - View name.
  * @param options.name - New file name.
- * @param options.content - Initial content.
+ * @param options.content - Initial content. The CLI turns the literal sequences
+ *   `\n` and `\t` into a newline and a tab unless `raw` is set.
  * @param options.open - Open file after creating.
  * @param options.newTab - Open in new tab.
+ * @param options.raw - Keep backslashes in `content` as typed, so `\n` and `\t`
+ *   are not converted.
  *
  * @returns Path to created file.
  * @throws {ObsidianError} If the CLI returns an error or the response cannot be
@@ -113,15 +129,7 @@ export async function create(options?: BaseCreateOptions): Promise<string> {
 		parameters.content = options.content
 	}
 
-	const flags: string[] = []
-	if (options?.open) {
-		flags.push('open')
-	}
-
-	if (options?.newTab) {
-		flags.push('newtab')
-	}
-
+	const flags = createFlags(options)
 	const result = await exec(
 		'base:create',
 		parameters,
@@ -164,4 +172,21 @@ export async function query(options?: BaseQueryOptions): Promise<BaseQueryResult
 	const result = await exec('base:query', parameters, undefined, options)
 
 	return parseJsonWith(result, z.array(baseQueryResultSchema))
+}
+
+function createFlags(options?: BaseCreateOptions): string[] {
+	const flags: string[] = []
+	if (options?.open) {
+		flags.push('open')
+	}
+
+	if (options?.newTab) {
+		flags.push('newtab')
+	}
+
+	if (options?.raw) {
+		flags.push('raw')
+	}
+
+	return flags
 }

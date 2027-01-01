@@ -25,6 +25,7 @@ export type TaskListOptions = Simplify<
 
 export type TaskShowOptions = Simplify<
 	VaultFile & {
+		daily?: boolean
 		line?: number
 		ref?: string
 	}
@@ -60,37 +61,12 @@ export type TaskUpdateOptions = Simplify<
  * @throws {ObsidianError} If the CLI returns an error.
  */
 export async function list(options?: TaskListOptions): Promise<TaskInfo[]> {
-	const parameters: Record<string, number | string> = { format: 'json' }
-	if (options?.file !== undefined && options.file !== '') {
-		parameters.file = options.file
-	}
-
-	if (options?.path !== undefined && options.path !== '') {
-		parameters.path = options.path
-	}
-
-	if (options?.status !== undefined && options.status !== '') {
-		parameters.status = options.status
-	}
-
-	const flags: string[] = ['verbose']
-	if (options?.done) {
-		flags.push('done')
-	}
-
-	if (options?.todo) {
-		flags.push('todo')
-	}
-
-	if (options?.active) {
-		flags.push('active')
-	}
-
-	if (options?.daily) {
-		flags.push('daily')
-	}
-
-	const output = await exec('tasks', parameters, flags, options)
+	const output = await exec(
+		'tasks',
+		{ ...listParameters(options), format: 'json' },
+		['verbose', ...listFlags(options)],
+		options,
+	)
 
 	return output.startsWith('No ') ? [] : parseJsonWith(output, z.array(taskInfoSchema))
 }
@@ -100,13 +76,27 @@ export async function list(options?: TaskListOptions): Promise<TaskInfo[]> {
  *
  * CLI command: `tasks total`
  *
- * @returns Total number of tasks.
+ * @param options - Command options.
+ * @param options.file - Only count tasks in this file name.
+ * @param options.path - Only count tasks in this file path.
+ * @param options.done - Only count completed tasks.
+ * @param options.todo - Only count incomplete tasks.
+ * @param options.status - Only count tasks with this status character.
+ * @param options.active - Only count tasks in the active file.
+ * @param options.daily - Only count tasks in the daily note.
+ *
+ * @returns Total number of matching tasks.
  * @throws {ObsidianError} If the CLI returns an error.
  */
-export async function total(options?: Vault): Promise<number> {
-	const output = await exec('tasks', undefined, ['total'], options)
+export async function total(options?: TaskListOptions): Promise<number> {
+	const output = await exec(
+		'tasks',
+		listParameters(options),
+		['total', ...listFlags(options)],
+		options,
+	)
 
-	return parseNumber(output)
+	return output.startsWith('No ') ? 0 : parseNumber(output)
 }
 
 /**
@@ -119,6 +109,7 @@ export async function total(options?: Vault): Promise<number> {
  * @param options.file - File name.
  * @param options.path - File path.
  * @param options.line - Line number.
+ * @param options.daily - Use the daily note.
  *
  * @returns The task text.
  * @throws {ObsidianError} If the CLI returns an error.
@@ -141,7 +132,15 @@ export async function show(options: TaskShowOptions): Promise<string> {
 		parameters.line = options.line
 	}
 
-	const result = await exec('task', parameters, undefined, { ...options, skipErrorCheck: true })
+	const flags: string[] = []
+	if (options.daily) {
+		flags.push('daily')
+	}
+
+	const result = await exec('task', parameters, flags.length > 0 ? flags : undefined, {
+		...options,
+		skipErrorCheck: true,
+	})
 
 	return result
 }
@@ -207,4 +206,42 @@ export async function update(options: TaskUpdateOptions): Promise<string> {
 	const result = await exec('task', parameters, flags.length > 0 ? flags : undefined, options)
 
 	return stripPrefix(result)
+}
+
+function listParameters(options?: TaskListOptions): Record<string, number | string> {
+	const parameters: Record<string, number | string> = {}
+	if (options?.file !== undefined && options.file !== '') {
+		parameters.file = options.file
+	}
+
+	if (options?.path !== undefined && options.path !== '') {
+		parameters.path = options.path
+	}
+
+	if (options?.status !== undefined && options.status !== '') {
+		parameters.status = options.status
+	}
+
+	return parameters
+}
+
+function listFlags(options?: TaskListOptions): string[] {
+	const flags: string[] = []
+	if (options?.done) {
+		flags.push('done')
+	}
+
+	if (options?.todo) {
+		flags.push('todo')
+	}
+
+	if (options?.active) {
+		flags.push('active')
+	}
+
+	if (options?.daily) {
+		flags.push('daily')
+	}
+
+	return flags
 }

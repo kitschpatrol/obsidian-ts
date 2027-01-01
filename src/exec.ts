@@ -3,7 +3,7 @@ import { NonZeroExitError, x } from 'tinyexec'
 import { log } from './log'
 
 const OBSIDIAN_CLI_DOCS_URL = 'https://obsidian.md/help/cli'
-const OBSIDIAN_CLI_VERSION = '^1.15.1'
+const OBSIDIAN_CLI_VERSION = '^1.16.2'
 const VERSION_REGEX = /^(\S+)\s+\(installer\s+(\S+)\)$/v
 
 /**
@@ -147,7 +147,7 @@ async function readCliVersion(binary: string, vault?: string): Promise<string> {
  * @param options.binary - Path or name of the Obsidian CLI binary (default:
  *   `"obsidian"`).
  */
-// eslint-disable-next-line ts/no-restricted-types -- null is intentional for unsetting vault
+// eslint-disable-next-line unicorn/no-null -- null is intentional for unsetting vault
 export function configure(options: { binary?: string; vault?: null | string }): void {
 	if (options.vault === null) {
 		globalVault = undefined

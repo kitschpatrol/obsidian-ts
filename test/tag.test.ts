@@ -36,3 +36,12 @@ describe('info', () => {
 		expect(result).toContain('alpha.md')
 	})
 })
+
+describe('total with filters', () => {
+	it('counts only tags in a file path', async () => {
+		const tags = await tag.list({ path: 'notes/alpha.md' })
+		const n = await tag.total({ path: 'notes/alpha.md' })
+		expect(n).toBe(tags.length)
+		expect(n).toBeLessThan(await tag.total())
+	})
+})

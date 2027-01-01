@@ -31,4 +31,16 @@ describe('create', () => {
 		const content = await file.read({ path: newFiles[0] })
 		expect(content).toContain('Unique content test')
 	})
+
+	it('creates a unique note with backslashes kept as typed', async () => {
+		const filesBefore = await file.list()
+		await unique.create({ content: String.raw`C:\new \theta`, raw: true })
+		const filesAfter = await file.list()
+
+		const newFiles = filesAfter.filter((f) => !filesBefore.includes(f))
+		expect(newFiles).toHaveLength(1)
+
+		const content = await file.read({ path: newFiles[0] })
+		expect(content).toBe(String.raw`C:\new \theta`)
+	})
 })

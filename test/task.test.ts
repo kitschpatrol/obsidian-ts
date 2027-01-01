@@ -61,3 +61,19 @@ describe('update', () => {
 		expect(onDisk).toContain('[x]')
 	})
 })
+
+describe('total with filters', () => {
+	it('counts only tasks in a file path', async () => {
+		expect(await task.total({ path: 'notes/alpha.md' })).toBe(3)
+	})
+
+	it('counts only completed tasks', async () => {
+		const done = await task.list({ done: true })
+		expect(await task.total({ done: true })).toBe(done.length)
+		expect(done.length).toBeGreaterThan(0)
+	})
+
+	it('counts only incomplete tasks in a file', async () => {
+		expect(await task.total({ path: 'notes/alpha.md', todo: true })).toBe(2)
+	})
+})

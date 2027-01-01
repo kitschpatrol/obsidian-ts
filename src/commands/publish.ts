@@ -76,19 +76,7 @@ export async function listTotal(options?: Vault): Promise<number> {
  * @throws {ObsidianError} If the CLI returns an error.
  */
 export async function status(options?: PublishStatusOptions): Promise<string> {
-	const flags: string[] = []
-	if (options?.new) {
-		flags.push('new')
-	}
-
-	if (options?.changed) {
-		flags.push('changed')
-	}
-
-	if (options?.deleted) {
-		flags.push('deleted')
-	}
-
+	const flags = statusFlags(options)
 	const result = await exec(
 		'publish:status',
 		undefined,
@@ -104,11 +92,21 @@ export async function status(options?: PublishStatusOptions): Promise<string> {
  *
  * CLI command: `publish:status total`
  *
- * @returns Total number of publish status entries.
+ * @param options - Command options.
+ * @param options.new - Only count new files.
+ * @param options.changed - Only count changed files.
+ * @param options.deleted - Only count deleted files.
+ *
+ * @returns Total number of matching publish status entries.
  * @throws {ObsidianError} If the CLI returns an error.
  */
-export async function statusTotal(options?: Vault): Promise<number> {
-	const output = await exec('publish:status', undefined, ['total'], options)
+export async function statusTotal(options?: PublishStatusOptions): Promise<number> {
+	const output = await exec(
+		'publish:status',
+		undefined,
+		['total', ...statusFlags(options)],
+		options,
+	)
 
 	return parseNumber(output)
 }
@@ -203,4 +201,21 @@ export async function open(options?: VaultFile): Promise<string> {
 	const result = await exec('publish:open', parameters, undefined, options)
 
 	return stripPrefix(result)
+}
+
+function statusFlags(options?: PublishStatusOptions): string[] {
+	const flags: string[] = []
+	if (options?.new) {
+		flags.push('new')
+	}
+
+	if (options?.changed) {
+		flags.push('changed')
+	}
+
+	if (options?.deleted) {
+		flags.push('deleted')
+	}
+
+	return flags
 }

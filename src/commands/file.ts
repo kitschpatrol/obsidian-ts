@@ -26,16 +26,17 @@ export type FileCreateOptions = Simplify<
 		open?: boolean
 		overwrite?: boolean
 		path?: string
+		raw?: boolean
 		template?: string
 	}
 >
 
 export type FileAppendOptions = Simplify<
-	FileOrPath & Vault & { content: string; heading?: string; inline?: boolean }
+	FileOrPath & Vault & { content: string; heading?: string; inline?: boolean; raw?: boolean }
 >
 
 export type FilePrependOptions = Simplify<
-	FileOrPath & Vault & { content: string; heading?: string; inline?: boolean }
+	FileOrPath & Vault & { content: string; heading?: string; inline?: boolean; raw?: boolean }
 >
 
 export type FileMoveOptions = Simplify<FileOrPath & Vault & { to: string }>
@@ -84,16 +85,7 @@ export async function info(options?: VaultFile): Promise<FileInfo> {
  * @throws {ObsidianError} If the CLI returns an error.
  */
 export async function list(options?: FileListOptions): Promise<string[]> {
-	const parameters: Record<string, number | string> = {}
-	if (options?.folder !== undefined && options.folder !== '') {
-		parameters.folder = options.folder
-	}
-
-	if (options?.ext !== undefined && options.ext !== '') {
-		parameters.ext = options.ext
-	}
-
-	const output = await exec('files', parameters, undefined, options)
+	const output = await exec('files', listParameters(options), undefined, options)
 
 	return output.startsWith('No ') ? [] : parseLines(output)
 }
@@ -103,13 +95,17 @@ export async function list(options?: FileListOptions): Promise<string[]> {
  *
  * CLI command: `files total`
  *
- * @returns Total number of files.
+ * @param options - Command options.
+ * @param options.folder - Only count files in this folder.
+ * @param options.ext - Only count files with this extension.
+ *
+ * @returns Total number of matching files.
  * @throws {ObsidianError} If the CLI returns an error.
  */
-export async function total(options?: Vault): Promise<number> {
-	const output = await exec('files', undefined, ['total'], options)
+export async function total(options?: FileListOptions): Promise<number> {
+	const output = await exec('files', listParameters(options), ['total'], options)
 
-	return parseNumber(output)
+	return output.startsWith('No ') ? 0 : parseNumber(output)
 }
 
 /**
@@ -153,7 +149,10 @@ export async function open(options?: FileOpenOptions): Promise<string> {
  * @param options - Command options.
  * @param options.name - File name.
  * @param options.path - File path.
- * @param options.content - Initial content.
+ * @param options.content - Initial content. The CLI turns the literal sequences
+ *   `\n` and `\t` into a newline and a tab unless `raw` is set.
+ * @param options.raw - Keep backslashes in `content` as typed, so `\n` and `\t`
+ *   are not converted.
  * @param options.template - Template name to apply.
  * @param options.overwrite - Overwrite if file already exists.
  * @param options.open - Open file after creating.
@@ -178,19 +177,7 @@ export async function create(options?: FileCreateOptions): Promise<void> {
 		parameters.template = options.template
 	}
 
-	const flags: string[] = []
-	if (options?.overwrite) {
-		flags.push('overwrite')
-	}
-
-	if (options?.open) {
-		flags.push('open')
-	}
-
-	if (options?.newTab) {
-		flags.push('newtab')
-	}
-
+	const flags = createFlags(options)
 	await exec('create', parameters, flags.length > 0 ? flags : undefined, options)
 }
 
@@ -229,10 +216,13 @@ export async function read(options?: VaultFile): Promise<string> {
  * @param options - Command options.
  * @param options.file - File name.
  * @param options.path - File path.
- * @param options.content - Content to append (supports `\n` for newlines).
+ * @param options.content - Content to append. The CLI turns the literal
+ *   sequences `\n` and `\t` into a newline and a tab unless `raw` is set.
  * @param options.heading - Target heading section (heading text without the
  *   leading `#`). The CLI throws if the heading is not found.
  * @param options.inline - Append without trailing newline.
+ * @param options.raw - Keep backslashes in `content` as typed, so `\n` and `\t`
+ *   are not converted.
  * @throws {ObsidianError} If the CLI returns an error.
  */
 export async function append(options: FileAppendOptions): Promise<void> {
@@ -254,6 +244,10 @@ export async function append(options: FileAppendOptions): Promise<void> {
 		flags.push('inline')
 	}
 
+	if (options.raw) {
+		flags.push('raw')
+	}
+
 	await exec('append', parameters, flags.length > 0 ? flags : undefined, options)
 }
 
@@ -266,10 +260,13 @@ export async function append(options: FileAppendOptions): Promise<void> {
  * @param options - Command options.
  * @param options.file - File name.
  * @param options.path - File path.
- * @param options.content - Content to prepend.
+ * @param options.content - Content to prepend. The CLI turns the literal
+ *   sequences `\n` and `\t` into a newline and a tab unless `raw` is set.
  * @param options.heading - Target heading section (heading text without the
  *   leading `#`). The CLI throws if the heading is not found.
  * @param options.inline - Prepend without trailing newline.
+ * @param options.raw - Keep backslashes in `content` as typed, so `\n` and `\t`
+ *   are not converted.
  * @throws {ObsidianError} If the CLI returns an error.
  */
 export async function prepend(options: FilePrependOptions): Promise<void> {
@@ -289,6 +286,10 @@ export async function prepend(options: FilePrependOptions): Promise<void> {
 	const flags: string[] = []
 	if (options.inline) {
 		flags.push('inline')
+	}
+
+	if (options.raw) {
+		flags.push('raw')
 	}
 
 	await exec('prepend', parameters, flags.length > 0 ? flags : undefined, options)
@@ -371,4 +372,38 @@ async function deleteFile(options?: FileDeleteOptions): Promise<void> {
 	}
 
 	await exec('delete', parameters, flags.length > 0 ? flags : undefined, options)
+}
+
+function listParameters(options?: FileListOptions): Record<string, number | string> {
+	const parameters: Record<string, number | string> = {}
+	if (options?.folder !== undefined && options.folder !== '') {
+		parameters.folder = options.folder
+	}
+
+	if (options?.ext !== undefined && options.ext !== '') {
+		parameters.ext = options.ext
+	}
+
+	return parameters
+}
+
+function createFlags(options?: FileCreateOptions): string[] {
+	const flags: string[] = []
+	if (options?.overwrite) {
+		flags.push('overwrite')
+	}
+
+	if (options?.open) {
+		flags.push('open')
+	}
+
+	if (options?.newTab) {
+		flags.push('newtab')
+	}
+
+	if (options?.raw) {
+		flags.push('raw')
+	}
+
+	return flags
 }

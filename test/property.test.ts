@@ -74,3 +74,12 @@ describe('aliasTotal', () => {
 		expect(n).toBeGreaterThanOrEqual(2)
 	})
 })
+
+describe('aliasTotal with filters', () => {
+	it('counts aliases in a file path', async () => {
+		// The delta note is the only fixture with aliases
+		const n = await property.aliasTotal({ path: 'notes/delta.md' })
+		expect(n).toBeGreaterThanOrEqual(2)
+		expect(n).toBe(await property.aliasTotal())
+	})
+})

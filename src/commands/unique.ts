@@ -8,6 +8,7 @@ export type UniqueCreateOptions = Simplify<
 		name?: string
 		open?: boolean
 		paneType?: PaneType
+		raw?: boolean
 	}
 >
 
@@ -18,9 +19,12 @@ export type UniqueCreateOptions = Simplify<
  *
  * @param options - Command options.
  * @param options.name - Note name.
- * @param options.content - Initial content.
+ * @param options.content - Initial content. The CLI turns the literal sequences
+ *   `\n` and `\t` into a newline and a tab unless `raw` is set.
  * @param options.paneType - Pane type to open in: `tab`, `split`, or `window`.
  * @param options.open - Open file after creating.
+ * @param options.raw - Keep backslashes in `content` as typed, so `\n` and `\t`
+ *   are not converted.
  * @throws {ObsidianError} If the CLI returns an error.
  */
 export async function create(options?: UniqueCreateOptions): Promise<void> {
@@ -40,6 +44,10 @@ export async function create(options?: UniqueCreateOptions): Promise<void> {
 	const flags: string[] = []
 	if (options?.open) {
 		flags.push('open')
+	}
+
+	if (options?.raw) {
+		flags.push('raw')
 	}
 
 	await exec('unique', parameters, flags.length > 0 ? flags : undefined, options)

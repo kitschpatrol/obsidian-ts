@@ -83,6 +83,7 @@ export type {
 	BaseQueryOptions,
 	BaseQueryResult,
 	BaseView,
+	BaseViewsOptions,
 } from './commands/base'
 
 export type { BookmarkAddOptions, BookmarkInfo } from './commands/bookmark'
@@ -150,7 +151,7 @@ export type {
 } from './commands/search'
 export type { SnippetDisableOptions, SnippetEnableOptions } from './commands/snippet'
 export type { SyncReadOptions, SyncRestoreOptions, SyncToggleOptions } from './commands/sync'
-export type { TagInfo, TagInfoOptions, TagListOptions } from './commands/tag'
+export type { TagInfo, TagInfoOptions, TagListOptions, TagTotalOptions } from './commands/tag'
 export type { TaskInfo, TaskListOptions, TaskShowOptions, TaskUpdateOptions } from './commands/task'
 export type { TemplateInsertOptions, TemplateReadOptions } from './commands/template'
 export type {
@@ -160,7 +161,7 @@ export type {
 	ThemeUninstallOptions,
 } from './commands/theme'
 export type { UniqueCreateOptions } from './commands/unique'
-export type { VaultInfo, VaultInfoOptions, VaultListItem } from './commands/vault'
+export type { VaultInfo, VaultListItem } from './commands/vault'
 export type { WebOpenOptions } from './commands/web'
 export type { WordCountInfo } from './commands/wordcount'
 export type {

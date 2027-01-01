@@ -18,7 +18,9 @@ export type TagListOptions = Simplify<
 		}
 >
 
-export type TagInfoOptions = Simplify<Vault & { name: string; total?: boolean }>
+export type TagTotalOptions = Simplify<FileOrPath & Vault & { active?: boolean }>
+
+export type TagInfoOptions = Simplify<Vault & { name: string }>
 
 /**
  * List tags in the vault or for a specific file.
@@ -35,15 +37,7 @@ export type TagInfoOptions = Simplify<Vault & { name: string; total?: boolean }>
  * @throws {ObsidianError} If the CLI returns an error.
  */
 export async function list(options?: TagListOptions): Promise<TagInfo[]> {
-	const parameters: Record<string, number | string> = { format: 'json' }
-	if (options?.file !== undefined && options.file !== '') {
-		parameters.file = options.file
-	}
-
-	if (options?.path !== undefined && options.path !== '') {
-		parameters.path = options.path
-	}
-
+	const parameters: Record<string, number | string> = { ...fileParameters(options), format: 'json' }
 	if (options?.sort !== undefined) {
 		parameters.sort = options.sort
 	}
@@ -63,13 +57,23 @@ export async function list(options?: TagListOptions): Promise<TagInfo[]> {
  *
  * CLI command: `tags total`
  *
- * @returns Total number of tags.
+ * @param options - Command options.
+ * @param options.file - Only count tags in this file name.
+ * @param options.path - Only count tags in this file path.
+ * @param options.active - Only count tags in the active file.
+ *
+ * @returns Total number of matching tags.
  * @throws {ObsidianError} If the CLI returns an error.
  */
-export async function total(options?: Vault): Promise<number> {
-	const output = await exec('tags', undefined, ['total'], options)
+export async function total(options?: TagTotalOptions): Promise<number> {
+	const flags: string[] = ['total']
+	if (options?.active) {
+		flags.push('active')
+	}
 
-	return parseNumber(output)
+	const output = await exec('tags', fileParameters(options), flags, options)
+
+	return output.startsWith('No ') ? 0 : parseNumber(output)
 }
 
 /**
@@ -79,20 +83,25 @@ export async function total(options?: Vault): Promise<number> {
  *
  * @param options - Command options.
  * @param options.name - Tag name (without `#`).
- * @param options.total - Return occurrence count.
  *
  * @returns Tag info with occurrence details.
  * @throws {ObsidianError} If the CLI returns an error.
  */
 export async function info(options: TagInfoOptions): Promise<string> {
-	const parameters: Record<string, number | string> = { name: options.name }
-
-	const flags: string[] = ['verbose']
-	if (options.total) {
-		flags.push('total')
-	}
-
-	const result = await exec('tag', parameters, flags, options)
+	const result = await exec('tag', { name: options.name }, ['verbose'], options)
 
 	return result
+}
+
+function fileParameters(options?: FileOrPath): Record<string, number | string> {
+	const parameters: Record<string, number | string> = {}
+	if (options?.file !== undefined && options.file !== '') {
+		parameters.file = options.file
+	}
+
+	if (options?.path !== undefined && options.path !== '') {
+		parameters.path = options.path
+	}
+
+	return parameters
 }
