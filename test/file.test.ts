@@ -171,3 +171,45 @@ describe('move', () => {
 		expect(content).toBe('move me')
 	})
 })
+
+describe('total with filters', () => {
+	it('counts only files in a folder', async () => {
+		const files = await file.list({ folder: 'notes' })
+		expect(await file.total({ folder: 'notes' })).toBe(files.length)
+	})
+
+	it('counts only files with an extension', async () => {
+		const files = await file.list({ ext: 'md' })
+		expect(await file.total({ ext: 'md' })).toBe(files.length)
+	})
+})
+
+describe('raw content', () => {
+	it('converts backslash sequences in content by default', async () => {
+		await file.create({ content: String.raw`C:\new \theta`, path: '_test_escaped.md' })
+		const onDisk = await readVaultFile('_test_escaped.md')
+		expect(onDisk).toBe('C:\new \theta')
+	})
+
+	it('creates a file with backslashes kept as typed', async () => {
+		await file.create({ content: String.raw`C:\new \theta`, path: '_test_raw.md', raw: true })
+		const onDisk = await readVaultFile('_test_raw.md')
+		expect(onDisk).toBe(String.raw`C:\new \theta`)
+	})
+
+	it('appends content with backslashes kept as typed', async () => {
+		await file.create({ content: 'line one', path: '_test_raw_append.md' })
+		await file.append({ content: String.raw`C:\new`, path: '_test_raw_append.md', raw: true })
+		const onDisk = await readVaultFile('_test_raw_append.md')
+		expect(onDisk).toContain(String.raw`C:\new`)
+		expect(onDisk).toContain('line one')
+	})
+
+	it('prepends content with backslashes kept as typed', async () => {
+		await file.create({ content: 'original', path: '_test_raw_prepend.md' })
+		await file.prepend({ content: String.raw`\theta`, path: '_test_raw_prepend.md', raw: true })
+		const onDisk = await readVaultFile('_test_raw_prepend.md')
+		expect(onDisk.indexOf(String.raw`\theta`)).toBeGreaterThanOrEqual(0)
+		expect(onDisk.indexOf(String.raw`\theta`)).toBeLessThan(onDisk.indexOf('original'))
+	})
+})

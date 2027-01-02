@@ -203,21 +203,12 @@ export async function read(options: PropertyReadOptions): Promise<string> {
  * @throws {ObsidianError} If the CLI returns an error.
  */
 export async function aliases(options?: PropertyAliasesOptions): Promise<string[]> {
-	const parameters: Record<string, number | string> = {}
-	if (options?.file !== undefined && options.file !== '') {
-		parameters.file = options.file
-	}
-
-	if (options?.path !== undefined && options.path !== '') {
-		parameters.path = options.path
-	}
-
-	const flags: string[] = ['verbose']
-	if (options?.active) {
-		flags.push('active')
-	}
-
-	const output = await exec('aliases', parameters, flags, options)
+	const output = await exec(
+		'aliases',
+		aliasParameters(options),
+		['verbose', ...aliasFlags(options)],
+		options,
+	)
 
 	return output.startsWith('No ') ? [] : parseLines(output)
 }
@@ -227,11 +218,38 @@ export async function aliases(options?: PropertyAliasesOptions): Promise<string[
  *
  * CLI command: `aliases total`
  *
- * @returns Total number of aliases.
+ * @param options - Command options.
+ * @param options.file - Only count aliases in this file name.
+ * @param options.path - Only count aliases in this file path.
+ * @param options.active - Only count aliases in the active file.
+ *
+ * @returns Total number of matching aliases.
  * @throws {ObsidianError} If the CLI returns an error.
  */
-export async function aliasTotal(options?: Vault): Promise<number> {
-	const output = await exec('aliases', undefined, ['total'], options)
+export async function aliasTotal(options?: PropertyAliasesOptions): Promise<number> {
+	const output = await exec(
+		'aliases',
+		aliasParameters(options),
+		['total', ...aliasFlags(options)],
+		options,
+	)
 
-	return parseNumber(output)
+	return output.startsWith('No ') ? 0 : parseNumber(output)
+}
+
+function aliasParameters(options?: PropertyAliasesOptions): Record<string, number | string> {
+	const parameters: Record<string, number | string> = {}
+	if (options?.file !== undefined && options.file !== '') {
+		parameters.file = options.file
+	}
+
+	if (options?.path !== undefined && options.path !== '') {
+		parameters.path = options.path
+	}
+
+	return parameters
+}
+
+function aliasFlags(options?: PropertyAliasesOptions): string[] {
+	return options?.active ? ['active'] : []
 }

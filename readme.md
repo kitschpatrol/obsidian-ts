@@ -42,7 +42,7 @@ _Please note that this project is unofficial and not affiliated with or supporte
 
 <!-- /dependencies -->
 
-- [Obsidian Desktop](https://obsidian.md/download), stable 1.x releases from 1.15.1 (`^1.15.1`).
+- [Obsidian Desktop](https://obsidian.md/download), stable 1.x releases from 1.16.2 (`^1.16.2`).
 
 The [Obsidian CLI](https://obsidian.md/help/cli#Install+Obsidian+CLI) feature must be enabled in Obsidian:
 
@@ -168,12 +168,12 @@ Many functions accept `file` and `path` options to select a specific note. `file
 
 _Obsidian Bases (databases from frontmatter / properties)_
 
-| Function                              | Returns             | Description                         |
-| ------------------------------------- | ------------------- | ----------------------------------- |
-| `list(options?: Vault)`               | `string[]`          | List all base files in the vault.   |
-| `views(options?: Vault)`              | `BaseView[]`        | List views in the active base file. |
-| `create(options?: BaseCreateOptions)` | `string`            | Create a new item in a base.        |
-| `query(options?: BaseQueryOptions)`   | `BaseQueryResult[]` | Query a base and return results.    |
+| Function                              | Returns             | Description                                       |
+| ------------------------------------- | ------------------- | ------------------------------------------------- |
+| `list(options?: Vault)`               | `string[]`          | List all base files in the vault.                 |
+| `views(options?: BaseViewsOptions)`   | `BaseView[]`        | List views in a base file (default: active file). |
+| `create(options?: BaseCreateOptions)` | `string`            | Create a new item in a base.                      |
+| `query(options?: BaseQueryOptions)`   | `BaseQueryResult[]` | Query a base and return results.                  |
 
 ### `bookmark`
 
@@ -241,15 +241,15 @@ _File version diffs_
 | `move(options: FileMoveOptions)`       | `void`     | Move a file, preserving links.                            |
 | `rename(options: FileRenameOptions)`   | `void`     | Rename a file.                                            |
 | `delete(options?: FileDeleteOptions)`  | `void`     | Delete a file (moves to trash by default).                |
-| `total(options?: Vault)`               | `number`   | Return the total number of files.                         |
+| `total(options?: FileListOptions)`     | `number`   | Return the total number of files, optionally filtered.    |
 
 ### `folder`
 
-| Function                            | Returns      | Description                         |
-| ----------------------------------- | ------------ | ----------------------------------- |
-| `list(options?: FolderListOptions)` | `string[]`   | List folders in the vault.          |
-| `info(options: FolderInfoOptions)`  | `FolderInfo` | Show folder info.                   |
-| `total(options?: Vault)`            | `number`     | Return the total number of folders. |
+| Function                             | Returns      | Description                                              |
+| ------------------------------------ | ------------ | -------------------------------------------------------- |
+| `list(options?: FolderListOptions)`  | `string[]`   | List folders in the vault.                               |
+| `info(options: FolderInfoOptions)`   | `FolderInfo` | Show folder info.                                        |
+| `total(options?: FolderListOptions)` | `number`     | Return the total number of folders, optionally filtered. |
 
 ### `general`
 
@@ -323,30 +323,30 @@ _Obsidian Plugins_
 
 _Frontmatter properties and aliases_
 
-| Function                                    | Returns          | Description                                 |
-| ------------------------------------------- | ---------------- | ------------------------------------------- |
-| `list(options?: PropertyListOptions)`       | `PropertyInfo[]` | List properties in the vault or for a file. |
-| `read(options: PropertyReadOptions)`        | `string`         | Read a property value from a file.          |
-| `set(options: PropertySetOptions)`          | `string`         | Set a property on a file.                   |
-| `remove(options: PropertyRemoveOptions)`    | `string`         | Remove a property from a file.              |
-| `total(options?: Vault)`                    | `number`         | Return the total number of properties.      |
-| `aliases(options?: PropertyAliasesOptions)` | `string[]`       | List aliases in the vault or for a file.    |
-| `aliasTotal(options?: Vault)`               | `number`         | Return the total number of aliases.         |
+| Function                                       | Returns          | Description                                                    |
+| ---------------------------------------------- | ---------------- | -------------------------------------------------------------- |
+| `list(options?: PropertyListOptions)`          | `PropertyInfo[]` | List properties in the vault or for a file.                    |
+| `read(options: PropertyReadOptions)`           | `string`         | Read a property value from a file.                             |
+| `set(options: PropertySetOptions)`             | `string`         | Set a property on a file.                                      |
+| `remove(options: PropertyRemoveOptions)`       | `string`         | Remove a property from a file.                                 |
+| `total(options?: Vault)`                       | `number`         | Return the total number of properties.                         |
+| `aliases(options?: PropertyAliasesOptions)`    | `string[]`       | List aliases in the vault or for a file.                       |
+| `aliasTotal(options?: PropertyAliasesOptions)` | `number`         | Return the total number of aliases in the vault or for a file. |
 
 ### `publish`
 
 _Obsidian Publish_
 
-| Function                                 | Returns           | Description                                        |
-| ---------------------------------------- | ----------------- | -------------------------------------------------- |
-| `list(options?: Vault)`                  | `string[]`        | List published notes.                              |
-| `listTotal(options?: Vault)`             | `number`          | Return the total number of published notes.        |
-| `add(options?: PublishAddOptions)`       | `string`          | Publish a file or all changed files.               |
-| `remove(options?: VaultFile)`            | `string`          | Unpublish a note.                                  |
-| `status(options?: PublishStatusOptions)` | `string`          | List publish changes.                              |
-| `statusTotal(options?: Vault)`           | `number`          | Return the total number of status entries.         |
-| `site(options?: Vault)`                  | `PublishSiteInfo` | Show Obsidian Publish site info.                   |
-| `open(options?: VaultFile)`              | `string`          | Open the published version of a note in a browser. |
+| Function                                      | Returns           | Description                                                     |
+| --------------------------------------------- | ----------------- | --------------------------------------------------------------- |
+| `list(options?: Vault)`                       | `string[]`        | List published notes.                                           |
+| `listTotal(options?: Vault)`                  | `number`          | Return the total number of published notes.                     |
+| `add(options?: PublishAddOptions)`            | `string`          | Publish a file or all changed files.                            |
+| `remove(options?: VaultFile)`                 | `string`          | Unpublish a note.                                               |
+| `status(options?: PublishStatusOptions)`      | `string`          | List publish changes.                                           |
+| `statusTotal(options?: PublishStatusOptions)` | `number`          | Return the total number of status entries, optionally filtered. |
+| `site(options?: Vault)`                       | `PublishSiteInfo` | Show Obsidian Publish site info.                                |
+| `open(options?: VaultFile)`                   | `string`          | Open the published version of a note in a browser.              |
 
 ### `random`
 
@@ -393,20 +393,20 @@ _Obsidian Sync_
 
 ### `tag`
 
-| Function                         | Returns     | Description                              |
-| -------------------------------- | ----------- | ---------------------------------------- |
-| `list(options?: TagListOptions)` | `TagInfo[]` | List tags in the vault or for a file.    |
-| `info(options: TagInfoOptions)`  | `string`    | Get tag info (occurrences, files, etc.). |
-| `total(options?: Vault)`         | `number`    | Return the total number of tags.         |
+| Function                           | Returns     | Description                                                 |
+| ---------------------------------- | ----------- | ----------------------------------------------------------- |
+| `list(options?: TagListOptions)`   | `TagInfo[]` | List tags in the vault or for a file.                       |
+| `info(options: TagInfoOptions)`    | `string`    | Get tag info (occurrences, files, etc.).                    |
+| `total(options?: TagTotalOptions)` | `number`    | Return the total number of tags in the vault or for a file. |
 
 ### `task`
 
-| Function                             | Returns      | Description                       |
-| ------------------------------------ | ------------ | --------------------------------- |
-| `list(options?: TaskListOptions)`    | `TaskInfo[]` | List tasks in the vault.          |
-| `show(options: TaskShowOptions)`     | `string`     | Show a specific task.             |
-| `update(options: TaskUpdateOptions)` | `string`     | Update a task's status.           |
-| `total(options?: Vault)`             | `number`     | Return the total number of tasks. |
+| Function                             | Returns      | Description                                            |
+| ------------------------------------ | ------------ | ------------------------------------------------------ |
+| `list(options?: TaskListOptions)`    | `TaskInfo[]` | List tasks in the vault.                               |
+| `show(options: TaskShowOptions)`     | `string`     | Show a specific task.                                  |
+| `update(options: TaskUpdateOptions)` | `string`     | Update a task's status.                                |
+| `total(options?: TaskListOptions)`   | `number`     | Return the total number of tasks, optionally filtered. |
 
 ### `template`
 
@@ -435,12 +435,12 @@ _Obsidian Sync_
 
 ### `vault`
 
-| Function                           | Returns           | Description                                            |
-| ---------------------------------- | ----------------- | ------------------------------------------------------ |
-| `list()`                           | `string[]`        | List known vaults.                                     |
-| `listVerbose()`                    | `VaultListItem[]` | List vaults with names and paths.                      |
-| `info(options?: VaultInfoOptions)` | `VaultInfo`       | Show vault info (name, path, file/folder count, size). |
-| `total()`                          | `number`          | Return the total number of known vaults.               |
+| Function                | Returns           | Description                                            |
+| ----------------------- | ----------------- | ------------------------------------------------------ |
+| `list()`                | `string[]`        | List known vaults.                                     |
+| `listVerbose()`         | `VaultListItem[]` | List vaults with names and paths.                      |
+| `info(options?: Vault)` | `VaultInfo`       | Show vault info (name, path, file/folder count, size). |
+| `total()`               | `number`          | Return the total number of known vaults.               |
 
 ### `web`
 
@@ -492,9 +492,9 @@ obsidian.setLogger(getChildLogger(log, 'obsidian-ts'))
 
 While `obsidian-ts` is at 0.x, minor releases can introduce breaking changes to its API or requirements.
 
-The minimum desktop version is 1.15.1 because `dev.evaluate()` supports top-level `await`. [Obsidian 1.15.1 release notes](https://obsidian.md/changelog/2026-11-12-desktop-v1.15.1/)
+The minimum desktop version is 1.16.2, the first public release in which `base.views()` accepts `file` and `path` and content-writing functions accept `raw`. Older versions silently ignore these options. [Obsidian 1.16.2 release notes](https://obsidian.md/changelog/2026-12-22-desktop-v1.16.2/)
 
-Before running a command, the library checks the desktop app version reported by `obsidian version` against `^1.15.1`. It caches the result for the current binary and vault. Commands throw `ObsidianVersionError` for versions outside the range, including prereleases. `general.version()` also reports the installer version.
+Before running a command, the library checks the desktop app version reported by `obsidian version` against `^1.16.2`. It caches the result for the current binary and vault. Commands throw `ObsidianVersionError` for versions outside the range, including prereleases. `general.version()` also reports the installer version.
 
 Use `isCompatible()` to get a boolean for a recognized app version. If the CLI is missing, fails to run, or returns unrecognized version output, the promise rejects.
 

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as daily from '../src/commands/daily'
 import * as file from '../src/commands/file'
+import * as task from '../src/commands/task'
 import { backupVault, restoreVault, setupVault } from './helpers'
 
 /** Matches "YYYY-MM-DD.md" daily note paths */
@@ -87,5 +88,35 @@ describe('daily note operations', () => {
 		expect(afterPrepend.indexOf('prepended to other')).toBeLessThan(
 			afterPrepend.indexOf('unrelated'),
 		)
+	})
+})
+
+describe('raw content', () => {
+	it('appends and prepends to the daily note with backslashes kept as typed', async () => {
+		dailyPath = await daily.path()
+		await file.create({ content: 'raw daily', overwrite: true, path: dailyPath })
+
+		await daily.append({ content: String.raw`C:\new`, raw: true })
+		await daily.prepend({ content: String.raw`\theta`, raw: true })
+		const content = await file.read({ path: dailyPath })
+		expect(content).toContain(String.raw`C:\new`)
+		expect(content).toContain(String.raw`\theta`)
+	})
+})
+
+describe('daily tasks', () => {
+	it('shows and counts tasks in the daily note', async () => {
+		dailyPath = await daily.path()
+		await file.create({
+			content: '- [ ] Daily task one\n- [x] Daily task two',
+			overwrite: true,
+			path: dailyPath,
+		})
+		// Ensure the file is indexed before querying tasks
+		await file.read({ path: dailyPath })
+
+		expect(await task.show({ daily: true, line: 1 })).toContain('Daily task one')
+		expect(await task.total({ daily: true })).toBe(2)
+		expect(await task.total({ daily: true, done: true })).toBe(1)
 	})
 })

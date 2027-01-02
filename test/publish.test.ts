@@ -20,3 +20,9 @@ describe('status', () => {
 		await expect(publish.status({ changed: true })).rejects.toThrow(ObsidianError)
 	})
 })
+
+describe('statusTotal', () => {
+	it('throws ObsidianError for a filtered count when publish plugin is not enabled', async () => {
+		await expect(publish.statusTotal({ changed: true })).rejects.toThrow(ObsidianError)
+	})
+})

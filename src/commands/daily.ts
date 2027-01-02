@@ -12,6 +12,7 @@ export type DailyAppendOptions = Simplify<
 		inline?: boolean
 		open?: boolean
 		paneType?: PaneType
+		raw?: boolean
 	}
 >
 
@@ -22,6 +23,7 @@ export type DailyPrependOptions = Simplify<
 		inline?: boolean
 		open?: boolean
 		paneType?: PaneType
+		raw?: boolean
 	}
 >
 
@@ -84,12 +86,15 @@ export async function read(options?: Vault): Promise<string> {
  * CLI command: `daily:append`
  *
  * @param options - Command options.
- * @param options.content - Content to append.
+ * @param options.content - Content to append. The CLI turns the literal
+ *   sequences `\n` and `\t` into a newline and a tab unless `raw` is set.
  * @param options.heading - Target heading section (heading text without the
  *   leading `#`). The CLI throws if the heading is not found.
  * @param options.inline - Append without trailing newline.
  * @param options.open - Open file after adding.
  * @param options.paneType - Pane type to open in: `tab`, `split`, or `window`.
+ * @param options.raw - Keep backslashes in `content` as typed, so `\n` and `\t`
+ *   are not converted.
  *
  * @returns The daily note path content was added to.
  * @throws {ObsidianError} If the CLI returns an error.
@@ -113,6 +118,10 @@ export async function append(options: DailyAppendOptions): Promise<string> {
 		flags.push('open')
 	}
 
+	if (options.raw) {
+		flags.push('raw')
+	}
+
 	const result = await exec(
 		'daily:append',
 		parameters,
@@ -129,12 +138,15 @@ export async function append(options: DailyAppendOptions): Promise<string> {
  * CLI command: `daily:prepend`
  *
  * @param options - Command options.
- * @param options.content - Content to prepend.
+ * @param options.content - Content to prepend. The CLI turns the literal
+ *   sequences `\n` and `\t` into a newline and a tab unless `raw` is set.
  * @param options.heading - Target heading section (heading text without the
  *   leading `#`). The CLI throws if the heading is not found.
  * @param options.inline - Prepend without trailing newline.
  * @param options.open - Open file after adding.
  * @param options.paneType - Pane type to open in: `tab`, `split`, or `window`.
+ * @param options.raw - Keep backslashes in `content` as typed, so `\n` and `\t`
+ *   are not converted.
  *
  * @returns The daily note path content was added to.
  * @throws {ObsidianError} If the CLI returns an error.
@@ -156,6 +168,10 @@ export async function prepend(options: DailyPrependOptions): Promise<string> {
 
 	if (options.open) {
 		flags.push('open')
+	}
+
+	if (options.raw) {
+		flags.push('raw')
 	}
 
 	const result = await exec(

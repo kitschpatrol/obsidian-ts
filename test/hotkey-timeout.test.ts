@@ -10,7 +10,7 @@ const timeout = AbortSignal.timeout.bind(AbortSignal)
 
 beforeEach(() => {
 	configure({ binary: 'test-obsidian' })
-	vi.mocked(x).mockResolvedValueOnce({ exitCode: 0, stderr: '', stdout: '1.15.1' })
+	vi.mocked(x).mockResolvedValueOnce({ exitCode: 0, stderr: '', stdout: '1.16.2' })
 	vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => timeout(100))
 })
 
