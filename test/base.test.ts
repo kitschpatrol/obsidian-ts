@@ -56,7 +56,7 @@ describe('views by file', () => {
 			overwrite: true,
 			path: '_test_views_name.base',
 		})
-		const result = await base.views({ file: '_test_views_name' })
+		const result = await base.views({ file: '_test_views_name.base' })
 		expect(result).toEqual([{ name: 'By Name', type: 'cards' }])
 	})
 })

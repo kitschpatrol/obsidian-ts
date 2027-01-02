@@ -55,7 +55,8 @@ export async function list(options?: Vault): Promise<string[]> {
  * CLI command: `base:views`
  *
  * @param options - Command options.
- * @param options.file - Base file name (default: active file).
+ * @param options.file - Base file name, including the `.base` extension
+ *   (default: active file).
  * @param options.path - Base file path (default: active file).
  *
  * @returns Views in the base file, each with its name and type.
@@ -92,7 +93,7 @@ export async function views(options?: BaseViewsOptions): Promise<BaseView[]> {
  * CLI command: `base:create`
  *
  * @param options - Command options.
- * @param options.file - Base file name.
+ * @param options.file - Base file name, including the `.base` extension.
  * @param options.path - Base file path.
  * @param options.view - View name.
  * @param options.name - New file name.
@@ -146,7 +147,7 @@ export async function create(options?: BaseCreateOptions): Promise<string> {
  * CLI command: `base:query`
  *
  * @param options - Command options.
- * @param options.file - Base file name.
+ * @param options.file - Base file name, including the `.base` extension.
  * @param options.path - Base file path.
  * @param options.view - View name to query.
  *
