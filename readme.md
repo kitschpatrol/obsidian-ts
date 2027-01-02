@@ -651,14 +651,6 @@ obsidian vault="My Vault" vault
 
 [kitschpatrol](https://github.com/kitschpatrol)
 
-## Slop factor
-
-_High._
-
-This project combines human-defined architecture and directives with an LLM-generated implementation guided by the behavior and documentation of the official Obsidian CLI.
-
-The output has been subject to only moderate post-facto human scrutiny.
-
 ## Acknowledgments
 
 This project is just a thin wrapper over the Obsidian CLI. All credit to the [Obsidian team](https://obsidian.md/about)!
