@@ -7,6 +7,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschpatrol/chagent).
 
+## [0.5.0] - 2027-01-01
+
+### Added
+
+- Add a `raw` option to `file.create()`, `file.append()`, `file.prepend()`, `daily.append()`, `daily.prepend()`, `base.create()`, and `unique.create()` to preserve literal backslashes in `content`.
+- Allow `base.views()` to select a base by `file` or `path` without opening it first, defaulting to the active file. Export `BaseViewsOptions`.
+- Add a `daily` option to `task.show()` to look up a task in the daily note.
+- Add `folder` and `ext` filters to `file.total()` and a parent `folder` filter to `folder.total()`.
+- Allow `task.total()` to filter by `file`, `path`, `active`, `daily`, `done`, `todo`, and `status`, matching `task.list()`.
+- Add `file`, `path`, and `active` filters to `tag.total()` and `property.aliasTotal()`, and export `TagTotalOptions`.
+- Add `new`, `changed`, and `deleted` filters to `publish.statusTotal()`.
+
+### Changed
+
+- **Breaking:** Require Obsidian Desktop `^1.16.2` because earlier versions silently ignore `raw` and the `file` and `path` options on `base.views()`.
+- Update lognow to `^0.9.1` so pretty-printed logs use color and line wrapping only when writing to a terminal.
+
+### Removed
+
+- **Breaking:** Remove the `info` option from `vault.info()` and the exported `VaultInfoOptions` type. Accept an optional `Vault` override and always return the complete `VaultInfo` object.
+- **Breaking:** Remove the `info` option from `folder.info()` and `FolderInfoOptions`. Make `path`, `files`, `folders`, and `size` required fields of `FolderInfo`.
+- **Breaking:** Remove the `total` option from `tag.info()` and `TagInfoOptions` so tag lookups always return occurrence details.
+
+### Fixed
+
+- Return `0` from `file.total()`, `folder.total()`, `task.total()`, `tag.total()`, and `property.aliasTotal()` when the CLI reports no matches, avoiding a numeric parsing error.
+- Require tinyexec `^1.6.0` to fix Windows argument escaping and handling of executable paths containing spaces.
+
+### Documentation
+
+- Update the Obsidian compatibility guidance and API tables for base views, filtered totals, and vault metadata. Explain how the CLI converts literal `\n` and `\t` in `content` unless `raw` is set.
+- Clarify that the `file` option on `base.views()`, `base.create()`, and `base.query()` must include the `.base` extension.
+- Correct the `bookmark.list()` return documentation to list `title`, `type`, and `value`.
+- Remove the README section describing the use of AI-generated code and the extent of human review.
+
+### Maintenance
+
+- Share CLI argument construction between listing and counting functions and extract flag handling for file and base creation.
+- Add offline tests for CLI argument handling and expand integration coverage for raw content, base lookups, daily tasks, filtered totals, and folder metadata.
+- Update CI and compatibility tests to target Obsidian Desktop `1.16.2`.
+- Update pnpm to `12.31.0`, migrate the ESLint 10 exception for `eslint-plugin-jsx-a11y` to a peer override, and remove obsolete build approvals and release-age exemptions.
+- Update `tsdown`, `@kitschpatrol/shared-config`, and `@kitschpatrol/chagent`, and refresh the pinned GitHub Actions for CI, releases, repository metadata, and dependency updates.
+- Use `git merge-base --is-ancestor` to verify that release tags point to commits on the default branch before creating a GitHub release.
+
 ## [0.4.0] - 2026-12-02
 
 ### Added
@@ -155,3 +199,4 @@ Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschp
 [0.3.1]: https://github.com/kitschpatrol/obsidian-ts/compare/v0.3.0...v0.3.1
 [0.3.2]: https://github.com/kitschpatrol/obsidian-ts/compare/v0.3.1...v0.3.2
 [0.4.0]: https://github.com/kitschpatrol/obsidian-ts/compare/v0.3.2...v0.4.0
+[0.5.0]: https://github.com/kitschpatrol/obsidian-ts/compare/v0.4.0...v0.5.0

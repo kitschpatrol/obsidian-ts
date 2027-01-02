@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-ts",
-	"version": "0.4.0",
+	"version": "0.5.0",
 	"description": "Fully-typed wrapper library for the Obsidian CLI.",
 	"keywords": [
 		"obsidian",
